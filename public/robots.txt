@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://the-smart-transcriber.ai.studio/sitemap.xml

@@ -1,0 +1,152 @@
+{
+  "entities": {
+    "ProcessedText": {
+      "title": "Processed Text",
+      "description": "A text processed by the AI.",
+      "type": "object",
+      "properties": {
+        "originalText": { "type": "string" },
+        "processedText": { "type": "string" },
+        "options": {
+          "type": "object",
+          "properties": {
+            "tashkeel": { "type": "boolean" },
+            "tashkeelType": { "type": "string", "enum": ["partial", "full"] },
+            "bookFormat": { "type": "boolean" },
+            "emojis": { "type": "boolean" }
+          },
+          "required": ["tashkeel", "tashkeelType", "bookFormat", "emojis"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["transcription", "correction"] }
+      },
+      "required": ["originalText", "processedText", "options", "createdAt", "userId"]
+    },
+    "Draft": {
+      "title": "Draft",
+      "description": "A draft text saved by the user.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "transcription": { "type": "string" },
+        "templateId": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" },
+        "type": { "type": "string" }
+      },
+      "required": ["title", "userId"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A project container for organizing lessons and audios.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string" },
+        "lessonsCount": { "type": "number" },
+        "tags": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" }
+      },
+      "required": ["title", "userId"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "A lesson belonging to a project.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "transcription": { "type": "string" },
+        "status": { "type": "string" },
+        "type": { "type": "string" },
+        "templateId": { "type": "string" },
+        "userId": { "type": "string" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title"]
+    },
+    "Instruction": {
+      "title": "Instruction",
+      "description": "Custom prompt or formatting instruction preset.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "options": { "type": "object" },
+        "prompt": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name"]
+    },
+    "LargeDocument": {
+      "title": "Large Document",
+      "description": "Virtual large document with chunked storage.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "type": { "type": "string" },
+        "projectId": { "type": "string" },
+        "status": { "type": "string" },
+        "totalChunks": { "type": "number" },
+        "completedChunks": { "type": "number" },
+        "wordCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" }
+      },
+      "required": ["title", "userId"]
+    },
+    "DocumentChunkEntity": {
+      "title": "Document Chunk",
+      "description": "A single chunk of a large virtual document.",
+      "type": "object",
+      "properties": {
+        "chunkIndex": { "type": "number" },
+        "sourceText": { "type": "string" },
+        "outputText": { "type": "string" },
+        "status": { "type": "string" },
+        "wordCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chunkIndex", "sourceText"]
+    }
+  },
+  "firestore": {
+    "users/{userId}/processedTexts/{textId}": {
+      "schema": { "$ref": "#/entities/ProcessedText" },
+      "description": "User's history of processed texts."
+    },
+    "users/{userId}/drafts/{draftId}": {
+      "schema": { "$ref": "#/entities/Draft" },
+      "description": "User's saved drafts."
+    },
+    "users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "User's project collections."
+    },
+    "users/{userId}/projects/{projectId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/Lesson" },
+      "description": "Lessons belonging to a user project."
+    },
+    "users/{userId}/instructions/{instructionId}": {
+      "schema": { "$ref": "#/entities/Instruction" },
+      "description": "User's custom presets."
+    },
+    "users/{userId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/LargeDocument" },
+      "description": "User's virtual large documents."
+    },
+    "users/{userId}/documents/{docId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/DocumentChunkEntity" },
+      "description": "Chunks belonging to a virtual large document."
+    }
+  }
+}

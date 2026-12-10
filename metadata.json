@@ -1,0 +1,7 @@
+{
+  "name": "Remix The Smart Transcriber",
+  "description": "تطبيق دعوي احترافي لتصحيح وتنسيق النصوص العربية مع خيارات التشكيل وإضافة الرموز التعبيرية وتنسيق الكتب.",
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

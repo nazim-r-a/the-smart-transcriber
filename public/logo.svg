@@ -1,0 +1,75 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Glowing golden light rays at the top -->
+  <line x1="256" y1="50" x2="256" y2="20" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round" />
+  <line x1="210" y1="65" x2="180" y2="35" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round" />
+  <line x1="302" y1="65" x2="332" y2="35" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round" />
+  <line x1="170" y1="95" x2="135" y2="70" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" opacity="0.8" />
+  <line x1="342" y1="95" x2="377" y2="70" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" opacity="0.8" />
+
+  <!-- Symmetrical 8-pointed star: Outer Green Path -->
+  <path d="M 256 60 L 310 120 L 396 120 L 392 206 L 452 260 L 392 314 L 396 400 L 310 400 L 256 460 L 202 400 L 116 400 L 120 314 L 60 260 L 120 206 L 116 120 L 202 120 Z" 
+        fill="none" 
+        stroke="#10b981" 
+        stroke-width="12" 
+        stroke-linejoin="round" />
+
+  <!-- Symmetrical 8-pointed star: Inner Gold Path -->
+  <path d="M 256 75 L 302 128 L 380 128 L 376 206 L 430 260 L 376 314 L 380 392 L 302 392 L 256 445 L 210 392 L 132 392 L 136 314 L 82 260 L 136 206 L 132 128 L 210 128 Z" 
+        fill="none" 
+        stroke="#d97706" 
+        stroke-width="6" 
+        stroke-linejoin="round" />
+
+  <!-- The Open Book inside the Star -->
+  <!-- Left Page -->
+  <path d="M 256 360 Q 186 340, 126 340 L 126 230 Q 186 230, 256 250 Z" 
+        fill="#042f2e" 
+        stroke="#10b981" 
+        stroke-width="4.5" 
+        stroke-linejoin="round" />
+  
+  <!-- Right Page -->
+  <path d="M 256 360 Q 326 340, 386 340 L 386 230 Q 326 230, 256 250 Z" 
+        fill="#042f2e" 
+        stroke="#10b981" 
+        stroke-width="4.5" 
+        stroke-linejoin="round" />
+
+  <!-- Gold script lines on Left Page -->
+  <path d="M 150 255 Q 186 255, 226 270" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" fill="none" />
+  <path d="M 150 280 Q 186 280, 226 295" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" fill="none" />
+  <path d="M 150 305 Q 186 305, 226 320" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" fill="none" />
+  <path d="M 150 330 Q 186 330, 226 345" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" fill="none" />
+
+  <!-- Gold script lines on Right Page -->
+  <path d="M 362 255 Q 326 255, 286 270" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" fill="none" />
+  <path d="M 362 280 Q 326 280, 286 295" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" fill="none" />
+  <path d="M 362 305 Q 326 305, 286 314" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" fill="none" />
+  <path d="M 362 330 Q 326 330, 286 345" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" fill="none" />
+
+  <!-- Fountain Pen Nib Base -->
+  <path d="M 256 300 L 242 340 L 256 370 L 270 340 Z" 
+        fill="#f59e0b" 
+        stroke="#b45309" 
+        stroke-width="2.5" />
+  <line x1="256" y1="300" x2="256" y2="335" stroke="#b45309" stroke-width="2.5" />
+  <circle cx="256" cy="335" r="3.5" fill="#042f2e" />
+
+  <!-- Flaming Torch Rising from the Nib -->
+  <path d="M 256 300 C 236 265, 226 215, 256 125 C 272 185, 290 215, 278 250 C 296 205, 285 150, 262 110 C 302 160, 296 240, 256 300 Z" 
+        fill="url(#flameGradient)" />
+  
+  <!-- Glowing core of flame -->
+  <path d="M 256 290 C 242 260, 236 225, 256 160 C 266 200, 278 220, 270 250 C 282 220, 276 180, 260 145 C 288 185, 284 245, 256 290 Z" 
+        fill="#ffffff" 
+        opacity="0.85" />
+
+  <defs>
+    <!-- Premium Gold/Amber Flame Gradient -->
+    <linearGradient id="flameGradient" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#b45309" />
+      <stop offset="60%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#fef08a" />
+    </linearGradient>
+  </defs>
+</svg>

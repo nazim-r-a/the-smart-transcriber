@@ -1,0 +1,136 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny catch-all for any unspecified paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    function uidUnchanged() {
+      return !('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid;
+    }
+    function uidNotModified() {
+      return !('userId' in request.resource.data) || request.resource.data.userId == resource.data.userId;
+    }
+
+    function isValidProcessedText(data, userId) {
+      return data.keys().hasAll(['originalText', 'processedText', 'options', 'userId']) &&
+             data.originalText is string && data.originalText.size() > 0 && data.originalText.size() <= 200000 &&
+             data.processedText is string && data.processedText.size() > 0 && data.processedText.size() <= 200000 &&
+             data.userId == userId &&
+             (!('type' in data) || (data.type is string && data.type.size() <= 50)) &&
+             data.options is map &&
+             (!('createdAt' in data) || data.createdAt is timestamp || (data.createdAt is string && data.createdAt.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$")));
+    }
+
+    function isValidDraft(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() <= 500 &&
+             (!('content' in data) || (data.content is string && data.content.size() <= 1000000)) &&
+             (!('transcription' in data) || (data.transcription is string && data.transcription.size() <= 1000000)) &&
+             (!('type' in data) || (data.type is string && data.type.size() <= 100)) &&
+             (!('templateId' in data) || (data.templateId is string && data.templateId.size() <= 100)) &&
+             (!('status' in data) || (data.status is string && data.status.size() <= 50)) &&
+             (!('createdAt' in data) || data.createdAt is timestamp || (data.createdAt is string && data.createdAt.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$"))) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp || (data.updatedAt is string && data.updatedAt.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$")));
+    }
+
+    function isValidProject(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 500 &&
+             (!('status' in data) || (data.status is string && data.status.size() <= 50)) &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 5000)) &&
+             (!('lessonsCount' in data) || data.lessonsCount is number) &&
+             (!('tags' in data) || (data.tags is list && data.tags.size() <= 50)) &&
+             (!('createdAt' in data) || data.createdAt is timestamp || (data.createdAt is string && data.createdAt.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$"))) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp || (data.updatedAt is string && data.updatedAt.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$")));
+    }
+
+    function isValidLesson(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 500 &&
+             (!('content' in data) || (data.content is string && data.content.size() <= 1000000)) &&
+             (!('transcription' in data) || (data.transcription is string && data.transcription.size() <= 1000000)) &&
+             (!('status' in data) || (data.status is string && data.status.size() <= 50)) &&
+             (!('type' in data) || (data.type is string && data.type.size() <= 100)) &&
+             (!('templateId' in data) || (data.templateId is string && data.templateId.size() <= 100)) &&
+             (!('userId' in data) || (data.userId is string && data.userId.size() <= 128)) &&
+             (!('order' in data) || data.order is number) &&
+             (!('createdAt' in data) || data.createdAt is timestamp || (data.createdAt is string && data.createdAt.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$"))) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp || (data.updatedAt is string && data.updatedAt.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$")));
+    }
+
+    function isValidInstruction(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+             (!('options' in data) || data.options is map) &&
+             (!('prompt' in data) || (data.prompt is string && data.prompt.size() <= 5000)) &&
+             (!('createdAt' in data) || data.createdAt is timestamp || (data.createdAt is string && data.createdAt.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$")));
+    }
+
+    function isValidLargeDoc(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 500;
+    }
+
+    function isValidChunk(data) {
+      return data.chunkIndex is number &&
+             data.sourceText is string && data.sourceText.size() <= 200000 &&
+             (!('outputText' in data) || (data.outputText is string && data.outputText.size() <= 200000));
+    }
+
+    match /users/{userId}/processedTexts/{textId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidProcessedText(request.resource.data, userId) && uidUnchanged();
+      allow update: if isOwner(userId) && isValidProcessedText(request.resource.data, userId) && uidNotModified();
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/drafts/{draftId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidDraft(request.resource.data, userId) && uidUnchanged();
+      allow update: if isOwner(userId) && isValidDraft(request.resource.data, userId) && uidNotModified();
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/documents/{docId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidLargeDoc(request.resource.data, userId) && uidUnchanged();
+      allow update: if isOwner(userId) && isValidLargeDoc(request.resource.data, userId) && uidNotModified();
+      allow delete: if isOwner(userId);
+
+      match /chunks/{chunkId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidChunk(request.resource.data);
+        allow update: if isOwner(userId) && isValidChunk(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidProject(request.resource.data, userId) && uidUnchanged();
+      allow update: if isOwner(userId) && isValidProject(request.resource.data, userId) && uidNotModified();
+      allow delete: if isOwner(userId);
+
+      match /lessons/{lessonId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidLesson(request.resource.data);
+        allow update: if isOwner(userId) && isValidLesson(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    match /users/{userId}/instructions/{instructionId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidInstruction(request.resource.data);
+      allow update: if isOwner(userId) && isValidInstruction(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+  }
+}
